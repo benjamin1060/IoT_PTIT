@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg-color: #f4f7fe;
+  --card-bg-color: #ffffff;
+  --primary-color: #0d6efd;
+  --text-color: #343a40;
+  --secondary-text-color: #6c757d;
+  --border-color: #e9ecef;
+  --shadow-color: rgba(0, 0, 0, 0.05);
+  --green: #28a745;
+  --yellow: #ffc107;
+  --cyan: #17a2b8;
+  --red: #dc3545;
+  --main-spacing: 24px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 16px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+}
+
+th {
+  font-weight: 500;
+  color: var(--secondary-text-color);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.app-container {
+  display: flex;
+  height: 100vh;
+}
+
+.main-content {
+  flex-grow: 1;
+  padding: var(--main-spacing);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
