@@ -3,35 +3,11 @@ import express from 'express';
 const router = express.Router();
 
 export default (db) => {
-    /**
-     * @swagger
-     * /api/actions/history:
-     *   get:
-     *     summary: Lấy lịch sử hành động
-     *     tags: [Hành động]
-     *     description: Lấy danh sách tất cả các hành động điều khiển thiết bị đã được ghi lại.
-     *     parameters:
-     *       - in: query
-     *         name: sortKey
-     *         schema:
-     *           type: string
-     *         description: Cột dùng để sắp xếp.
-     *       - in: query
-     *         name: sortDirection
-     *         schema:
-     *           type: string
-     *           enum: [ascending, descending]
-     *         description: Hướng sắp xếp.
-     *     responses:
-     *       '200':
-     *         description: Lấy lịch sử hành động thành công.
-     *       '500':
-     *         description: Lỗi máy chủ.
-     */
+    // GET /api/actions/history - Lấy lịch sử hành động điều khiển thiết bị
     router.get('/history', async (req, res) => {
         try {
             const page = parseInt(req.query.page) || 1;
-            const limit = 15;
+            const limit = parseInt(req.query.limit) || 15;
             const offset = (page - 1) * limit;
 
             const search = req.query.search || '';

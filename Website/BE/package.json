@@ -15,8 +15,6 @@
     "mqtt": "^5.14.1",
     "mysql2": "^3.15.3",
     "react-chartjs-2": "^5.3.0",
-    "swagger-jsdoc": "^6.2.8",
-    "swagger-ui-express": "^5.0.1",
     "ws": "^8.18.3"
   }
 }

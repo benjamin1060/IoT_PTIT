@@ -4,13 +4,22 @@ import cors from 'cors';
 import mysql from 'mysql2/promise';
 import http from 'http';
 import { WebSocketServer } from 'ws';
-import swaggerJsdoc from 'swagger-jsdoc';
-import swaggerUi from 'swagger-ui-express';
 
 import dataRoutes from './routes/dataRoutes.js';
 import commandRoutes from './routes/commandRoutes.js';
 import actionRoutes from './routes/actionRoutes.js';
 import statusRoutes from './routes/statusRoutes.js';
+
+// Global error handlers to prevent silent crashes
+process.on('uncaughtException', (error) => {
+    console.error('❌ Uncaught Exception:', error);
+    console.error(error.stack);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+    console.error('❌ Unhandled Rejection at:', promise);
+    console.error('Reason:', reason);
+});
 
 const app = express();
 const port = 3001;
@@ -71,26 +80,6 @@ const STATUS_TOPIC = 'iot/led/status';
 const ESP32_STATUS_TOPIC = 'iot/esp32/status';
 
 let client; // Declare but don't connect yet
-
-const swaggerOptions = {
-    swaggerDefinition: {
-        openapi: '3.0.0',
-        info: {
-            title: 'IOT Dashboard API',
-            version: '1.0.0',
-            description: 'API documentation for the IOT Dashboard',
-        },
-        servers: [
-            {
-                url: `http://localhost:${port}`,
-                description: 'Development server',
-            },
-        ],
-    },
-    apis: ['./routes/*.js'],
-};
-
-const swaggerDocs = swaggerJsdoc(swaggerOptions);
 
 async function startServer() {
     let db;
@@ -198,7 +187,6 @@ async function startServer() {
         }
     });
 
-    app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocs));
     app.use('/api/data', dataRoutes(db, currentLedStatus));
     app.use('/api/command', commandRoutes(db, client, COMMAND_TOPIC, () => isEsp32DataConnected));
     app.use('/api/actions', actionRoutes(db));
@@ -206,7 +194,6 @@ async function startServer() {
 
     server.listen(port, () => {
         console.log(`Backend server running at http://localhost:${port}`);
-        console.log(`API docs available at http://localhost:${port}/api-docs`);
     });
 }
 

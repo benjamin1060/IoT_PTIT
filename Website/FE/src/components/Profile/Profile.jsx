@@ -31,8 +31,8 @@ function Profile() {
                         <BsGithub className={styles.icon} />
                         <div className={styles.infoText}>
                             <span className={styles.label}>GitHub</span>
-                            <a className={styles.valueLink} href="https://github.com/Blanc251/IOT" target="_blank" rel="noopener noreferrer">
-                                Blanc251
+                            <a className={styles.valueLink} href="https://github.com/benjamin1060/IoT_PTIT" target="_blank" rel="noopener noreferrer">
+                                benjamin1060/IoT_PTIT
                             </a>
                         </div>
                     </div>
@@ -40,9 +40,9 @@ function Profile() {
                     <div className={styles.infoRow}>
                         <BsBook className={styles.icon} />
                         <div className={styles.infoText}>
-                            <span className={styles.label}>Read API Docs</span>
-                            <a className={styles.valueLink} href="http://localhost:3001/api-docs" target="_blank" rel="noopener noreferrer">
-                                Swagger API
+                            <span className={styles.label}>API Docs</span>
+                            <a className={styles.valueLink} href="https://tuq5838-5512160.postman.co/workspace/IOT_PTIT_API~4c68a078-bf52-4f64-9244-32247f110487/collection/49242222-986d64ed-19e7-4df6-a9aa-059348cc294e" target="_blank" rel="noopener noreferrer">
+                                Postman API
                             </a>
                         </div>
                     </div>
@@ -50,18 +50,10 @@ function Profile() {
                     <div className={styles.infoRow}>
                         <BsBook className={styles.icon} />
                         <div className={styles.infoText}>
-                            <span className={styles.label}>Read Project Docs</span>
+                            <span className={styles.label}> Report Docs</span>
                             <a className={styles.valueLink} href="https://github.com/Blanc251/IOT/blob/main/VuDucVui_B22DCCN921_IOT.pdf" target="_blank" rel="noopener noreferrer">
-                                Project Document (PDF)
+                                PDF document
                             </a>
-                        </div>
-                    </div>
-
-                    <div className={styles.infoRow}>
-                        <BsGeoAlt className={styles.icon} />
-                        <div className={styles.infoText}>
-                            <span className={styles.label}>Location</span>
-                            <span className={styles.value}>Hanoi, Vietnam</span>
                         </div>
                     </div>
                 </div>

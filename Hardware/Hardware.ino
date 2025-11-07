@@ -20,11 +20,11 @@ const char* MQTT_LWT_TOPIC = "iot/esp32/status";
 const char* MQTT_LWT_PAYLOAD = "offline";
 const char* MQTT_ONLINE_PAYLOAD = "online";
 
-#define DHTPIN 4
+#define DHTPIN 15
 #define DHTTYPE DHT22
-#define LED1_PIN 15
-#define LED2_PIN 2
-#define LED3_PIN 18
+#define LED1_PIN 4
+#define LED2_PIN 18
+#define LED3_PIN 23
 
 BH1750 lightMeter;
 DHT dht(DHTPIN, DHTTYPE);

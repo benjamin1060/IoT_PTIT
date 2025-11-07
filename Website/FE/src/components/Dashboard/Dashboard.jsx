@@ -50,13 +50,13 @@ const initialChartData = {
             yAxisID: 'y',
         },
         {
-            label: 'Light (nits)',
+            label: 'Light (lux)',
             data: [],
-            borderColor: 'rgba(255, 206, 86, 1)',
-            backgroundColor: 'rgba(255, 206, 86, 0.2)',
+            borderColor: 'rgb(255, 205, 86)',
+            backgroundColor: 'rgba(255, 205, 86, 0.1)',
             tension: 0.4,
-            fill: true,
             yAxisID: 'y1',
+            fill: true
         },
     ],
 };
@@ -114,9 +114,6 @@ function Dashboard({ sensorData, ledStatus, sendCommand, isEsp32DataConnected, d
         <div className={styles.dashboardContentWrapper}>
             <div className={styles.header}>
                 <h1>Dashboard</h1>
-                <div className={`${styles.statusIndicator} ${isEsp32DataConnected ? styles.connected : styles.disconnected}`}>
-                    {isEsp32DataConnected ? 'ESP32 Data Connected' : 'ESP32 Data Disconnected'}
-                </div>
             </div>
 
             <div className={styles.summaryCardsContainer}>
@@ -137,7 +134,7 @@ function Dashboard({ sensorData, ledStatus, sendCommand, isEsp32DataConnected, d
                 <SummaryCard
                     title="Light"
                     value={sensorData?.light || 0}
-                    unit="nits"
+                    unit="lux"
                     status="Bright"
                     statusType="bright"
                 />
@@ -145,19 +142,21 @@ function Dashboard({ sensorData, ledStatus, sendCommand, isEsp32DataConnected, d
 
             <div className={styles.chartsContainer}>
                 <div className={styles.chartCard}>
-                    <h3>Environmental Parameters</h3>
+                    <h3>Data visualization</h3>
                     <div className={styles.chartWrapper}>
                         <Line options={chartOptions} data={chartData} />
                     </div>
                 </div>
             </div>
 
-            <DeviceControls
-                ledStatus={ledStatus}
-                sendCommand={sendCommand}
-                isEsp32DataConnected={isEsp32DataConnected}
-                deviceLoading={deviceLoading}
-            />
+            <div className={styles.deviceControlsWrapper}>
+                <DeviceControls
+                    ledStatus={ledStatus}
+                    sendCommand={sendCommand}
+                    isEsp32DataConnected={isEsp32DataConnected}
+                    deviceLoading={deviceLoading}
+                />
+            </div>
         </div>
     );
 }

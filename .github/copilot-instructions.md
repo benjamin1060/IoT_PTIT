@@ -53,7 +53,7 @@ npm install
 node server.js  # Runs on port 3001
 ```
 
-**API Documentation**: Swagger UI available at `http://localhost:3001/api-docs` (defined via JSDoc in `routes/*.js`)
+**API Documentation**: See `Website/BE/API_DOCUMENTATION.md` for all endpoints, or import `IOT_Dashboard_API.postman_collection.json` into Postman for testing.
 
 ### Frontend Setup & Run
 ```bash

@@ -22,7 +22,6 @@ function useDebounce(value, delay) {
 }
 
 const API_URL = 'http://localhost:3001/api';
-const ITEMS_PER_PAGE = 16;
 
 const searchPlaceholders = {
     all: 'Search by ID, Temp, Humidity, Light, or Time',
@@ -43,6 +42,7 @@ function DataSensor({ isEsp32DataConnected }) {
 
     const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
     const debouncedSearchTerm = useDebounce(searchTerm, 500);
+    const [itemsPerPage, setItemsPerPage] = useState(parseInt(searchParams.get('limit') || '15', 10));
     const [sortConfig, setSortConfig] = useState({
         key: searchParams.get('sortKey') || 'created_at',
         direction: searchParams.get('sortDirection') || 'descending'
@@ -54,10 +54,12 @@ function DataSensor({ isEsp32DataConnected }) {
             const search = searchParams.get('search') || '';
             const sortKey = searchParams.get('sortKey') || 'created_at';
             const sortDirection = searchParams.get('sortDirection') || 'descending';
+            const limit = parseInt(searchParams.get('limit') || '15', 10);
 
             const response = await axios.get(`${API_URL}/data/history`, {
                 params: {
                     page: page,
+                    limit: limit,
                     search: search,
                     sortKey: sortKey,
                     sortDirection: sortDirection,
@@ -68,7 +70,7 @@ function DataSensor({ isEsp32DataConnected }) {
             setTotalPages(totalPages);
             setTotalItems(totalItems);
 
-            const start = (page - 1) * ITEMS_PER_PAGE + 1;
+            const start = (page - 1) * limit + 1;
             const end = start + data.length - 1;
             setItemsRange({ start, end });
         } catch (error) {
@@ -88,6 +90,7 @@ function DataSensor({ isEsp32DataConnected }) {
         const newSearchParams = new URLSearchParams(searchParams);
 
         newSearchParams.set('search', searchTerm.trim());
+        newSearchParams.set('limit', itemsPerPage.toString());
         newSearchParams.set('sortKey', sortConfig.key);
         newSearchParams.set('sortDirection', sortConfig.direction);
 
@@ -96,7 +99,7 @@ function DataSensor({ isEsp32DataConnected }) {
         }
 
         setSearchParams(newSearchParams, { replace: true });
-    }, [debouncedSearchTerm, sortConfig]);
+    }, [debouncedSearchTerm, itemsPerPage, sortConfig]);
 
     const handlePageChange = (newPage) => {
         const newSearchParams = new URLSearchParams(searchParams);
@@ -130,6 +133,13 @@ function DataSensor({ isEsp32DataConnected }) {
                         onChange={e => setSearchTerm(e.target.value)}
                     />
                 </div>
+                <select value={itemsPerPage} onChange={e => setItemsPerPage(parseInt(e.target.value, 10))}>
+                    <option value="10">10 rows</option>
+                    <option value="15">15 rows</option>
+                    <option value="20">20 rows</option>
+                    <option value="50">50 rows</option>
+                    <option value="100">100 rows</option>
+                </select>
                 <select value={sortConfig.key} onChange={e => setSortConfig({ ...sortConfig, key: e.target.value })}>
                     <option value="all">All</option>
                     <option value="created_at">Sort by Time</option>
@@ -147,10 +157,10 @@ function DataSensor({ isEsp32DataConnected }) {
                 <table>
                     <thead>
                         <tr>
-                            <th>ID</th>
+                            <th>STT</th>
                             <th>Temperature (°C)</th>
                             <th>Humidity (%)</th>
-                            <th>Light (nits)</th>
+                            <th>Light (lux)</th>
                             <th>Time</th>
                         </tr>
                     </thead>

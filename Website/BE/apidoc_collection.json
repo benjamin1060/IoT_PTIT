@@ -1,0 +1,503 @@
+{
+	"info": {
+		"_postman_id": "iot-dashboard-api",
+		"name": "IOT Dashboard API",
+		"description": "API Collection for IOT Dashboard Backend - Testing MQTT, Sensor Data, and Device Control",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Status",
+			"item": [
+				{
+					"name": "Get MQTT Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/mqtt-status",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"mqtt-status"
+							]
+						},
+						"description": "Kiểm tra trạng thái kết nối MQTT Broker và ESP32"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Sensor Data",
+			"item": [
+				{
+					"name": "Get Latest Sensor Data",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/data",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"data"
+							]
+						},
+						"description": "Lấy dữ liệu cảm biến mới nhất (temperature, humidity, light) và trạng thái LED"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Sensor Data History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/data/history?page=1&search=&sortKey=created_at&sortDirection=descending",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"data",
+								"history"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Số trang (mặc định 1)"
+								},
+								{
+									"key": "search",
+									"value": "",
+									"description": "Từ khóa tìm kiếm"
+								},
+								{
+									"key": "sortKey",
+									"value": "created_at",
+									"description": "Cột sắp xếp: all, temperature, humidity, light, created_at"
+								},
+								{
+									"key": "sortDirection",
+									"value": "descending",
+									"description": "Hướng sắp xếp: ascending hoặc descending"
+								}
+							]
+						},
+						"description": "Lấy lịch sử dữ liệu cảm biến với phân trang, tìm kiếm và sắp xếp"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Temperature Data",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/data/history?page=1&search=25&sortKey=temperature&sortDirection=descending",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"data",
+								"history"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "search",
+									"value": "25",
+									"description": "Tìm nhiệt độ có chứa 25"
+								},
+								{
+									"key": "sortKey",
+									"value": "temperature"
+								},
+								{
+									"key": "sortDirection",
+									"value": "descending"
+								}
+							]
+						},
+						"description": "Ví dụ tìm kiếm dữ liệu nhiệt độ"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Device Control",
+			"item": [
+				{
+					"name": "Turn On FAN (LED1)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"command\": \"led1on\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/command",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"command"
+							]
+						},
+						"description": "Bật quạt (FAN - LED1)"
+					},
+					"response": []
+				},
+				{
+					"name": "Turn Off FAN (LED1)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"command\": \"led1off\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/command",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"command"
+							]
+						},
+						"description": "Tắt quạt (FAN - LED1)"
+					},
+					"response": []
+				},
+				{
+					"name": "Turn On AIR CONDITIONER (LED2)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"command\": \"led2on\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/command",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"command"
+							]
+						},
+						"description": "Bật điều hòa (AIR_CONDITIONER - LED2)"
+					},
+					"response": []
+				},
+				{
+					"name": "Turn Off AIR CONDITIONER (LED2)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"command\": \"led2off\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/command",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"command"
+							]
+						},
+						"description": "Tắt điều hòa (AIR_CONDITIONER - LED2)"
+					},
+					"response": []
+				},
+				{
+					"name": "Turn On LED (LED3)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"command\": \"led3on\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/command",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"command"
+							]
+						},
+						"description": "Bật đèn LED (LED - LED3)"
+					},
+					"response": []
+				},
+				{
+					"name": "Turn Off LED (LED3)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"command\": \"led3off\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/command",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"command"
+							]
+						},
+						"description": "Tắt đèn LED (LED - LED3)"
+					},
+					"response": []
+				},
+				{
+					"name": "Turn On All Devices",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"command\": \"allon\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/command",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"command"
+							]
+						},
+						"description": "Bật tất cả thiết bị (FAN, AIR_CONDITIONER, LED)"
+					},
+					"response": []
+				},
+				{
+					"name": "Turn Off All Devices",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"command\": \"alloff\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/command",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"command"
+							]
+						},
+						"description": "Tắt tất cả thiết bị (FAN, AIR_CONDITIONER, LED)"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Action History",
+			"item": [
+				{
+					"name": "Get Action History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/actions/history?page=1&search=&device=all&action=all&sortKey=created_at&sortDirection=descending",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"actions",
+								"history"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Số trang"
+								},
+								{
+									"key": "search",
+									"value": "",
+									"description": "Từ khóa tìm kiếm"
+								},
+								{
+									"key": "device",
+									"value": "all",
+									"description": "Lọc theo thiết bị: all, FAN, AIR_CONDITIONER, LED, ALL_DEVICES"
+								},
+								{
+									"key": "action",
+									"value": "all",
+									"description": "Lọc theo hành động: all, ON, OFF"
+								},
+								{
+									"key": "sortKey",
+									"value": "created_at",
+									"description": "Cột sắp xếp: created_at"
+								},
+								{
+									"key": "sortDirection",
+									"value": "descending",
+									"description": "Hướng sắp xếp: ascending hoặc descending"
+								}
+							]
+						},
+						"description": "Lấy lịch sử các hành động điều khiển thiết bị"
+					},
+					"response": []
+				},
+				{
+					"name": "Filter FAN Actions",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/actions/history?page=1&device=FAN&action=all&sortKey=created_at&sortDirection=descending",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"actions",
+								"history"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "device",
+									"value": "FAN",
+									"description": "Chỉ lấy hành động của FAN"
+								},
+								{
+									"key": "action",
+									"value": "all"
+								},
+								{
+									"key": "sortKey",
+									"value": "created_at"
+								},
+								{
+									"key": "sortDirection",
+									"value": "descending"
+								}
+							]
+						},
+						"description": "Lọc lịch sử chỉ hiển thị hành động của FAN"
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3001",
+			"type": "string"
+		}
+	]
+}

@@ -6,7 +6,6 @@ import { BsSearch } from 'react-icons/bs';
 import styles from './ActionHistory.module.css';
 
 const API_URL = 'http://localhost:3001/api';
-const ITEMS_PER_PAGE = 15;
 
 function useDebounce(value, delay) {
     const [debouncedValue, setDebouncedValue] = useState(value);
@@ -37,6 +36,7 @@ function ActionHistory({ isEsp32DataConnected }) {
 
     const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
     const debouncedSearchTerm = useDebounce(searchTerm, 500);
+    const [itemsPerPage, setItemsPerPage] = useState(parseInt(searchParams.get('limit') || '15', 10));
     const [filterDevice, setFilterDevice] = useState(searchParams.get('device') || 'all');
     const [filterAction, setFilterAction] = useState(searchParams.get('action') || 'all');
     const [sortConfig, setSortConfig] = useState({
@@ -50,12 +50,14 @@ function ActionHistory({ isEsp32DataConnected }) {
             const search = searchParams.get('search') || '';
             const device = searchParams.get('device') || 'all';
             const action = searchParams.get('action') || 'all';
+            const limit = parseInt(searchParams.get('limit') || '15', 10);
             const sortKey = sortConfig.key;
             const sortDirection = sortConfig.direction;
 
             const response = await axios.get(`${API_URL}/actions/history`, {
                 params: {
                     page: page,
+                    limit: limit,
                     search: search,
                     device: device,
                     action: action,
@@ -69,7 +71,7 @@ function ActionHistory({ isEsp32DataConnected }) {
             setTotalPages(totalPages);
             setTotalItems(totalItems);
 
-            const start = (page - 1) * ITEMS_PER_PAGE + 1;
+            const start = (page - 1) * limit + 1;
             const end = start + data.length - 1;
             setItemsRange({ start, end: end < start ? start : end });
         } catch (error) {
@@ -89,6 +91,7 @@ function ActionHistory({ isEsp32DataConnected }) {
         const newSearchParams = new URLSearchParams(searchParams);
 
         newSearchParams.set('search', searchTerm.trim());
+        newSearchParams.set('limit', itemsPerPage.toString());
         newSearchParams.set('device', filterDevice);
         newSearchParams.set('action', filterAction);
         newSearchParams.set('sortKey', sortConfig.key);
@@ -100,7 +103,7 @@ function ActionHistory({ isEsp32DataConnected }) {
 
         setSearchParams(newSearchParams, { replace: true });
 
-    }, [debouncedSearchTerm, filterDevice, filterAction, sortConfig]);
+    }, [debouncedSearchTerm, itemsPerPage, filterDevice, filterAction, sortConfig]);
 
     const handlePageChange = (newPage) => {
         const newSearchParams = new URLSearchParams(searchParams);
@@ -134,6 +137,14 @@ function ActionHistory({ isEsp32DataConnected }) {
                         onChange={e => setSearchTerm(e.target.value)}
                     />
                 </div>
+
+                <select value={itemsPerPage} onChange={e => setItemsPerPage(parseInt(e.target.value, 10))}>
+                    <option value="10">10 rows</option>
+                    <option value="15">15 rows</option>
+                    <option value="20">20 rows</option>
+                    <option value="50">50 rows</option>
+                    <option value="100">100 rows</option>
+                </select>
 
                 <select value={filterDevice} onChange={e => setFilterDevice(e.target.value)}>
                     <option value="all">All Devices</option>
