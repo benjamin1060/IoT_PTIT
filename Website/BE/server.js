@@ -31,7 +31,7 @@ let isMqttConnected = false;
 let isEsp32DataConnected = false;
 let currentLedStatus = { led1: 'off', led2: 'off', led3: 'off' };
 let currentSensorData = {};
-let currentWarningStatus = { rainfall: false, windSpeed: false };
+let currentWarningStatus = { dust: false, co2: false, active: false };
 
 function broadcastToAll(message) {
     wss.clients.forEach((client) => {
@@ -44,19 +44,15 @@ function broadcastToAll(message) {
 function broadcastMqttStatus() {
     broadcastToAll({ type: 'MQTT_STATUS', isConnected: isMqttConnected });
 }
-
 function broadcastDataStatus() {
     broadcastToAll({ type: 'DATA_STATUS', isConnected: isEsp32DataConnected });
 }
-
 function broadcastSensorData(data) {
     broadcastToAll({ type: 'SENSOR_DATA', data });
 }
-
 function broadcastLedStatus(status) {
     broadcastToAll({ type: 'LED_STATUS', data: status });
 }
-
 function broadcastWarningStatus(status) {
     broadcastToAll({ type: 'WARNING_STATUS', data: status });
 }
@@ -180,32 +176,26 @@ async function startServer() {
             currentSensorData = data;
             broadcastSensorData(data);
             
-            // Check warning thresholds
-            const rainfallWarning = (data.rainfall || 0) > 50;
-            const windSpeedWarning = (data.windSpeed || 0) > 25;
+            // Check warning thresholds - both must exceed 50%
+            const dustWarning = (data.dust || 0) > 500;   // 50% of 1000
+            const co2Warning = (data.co2 || 0) > 50;       // 50% of 100
+            const bothWarning = dustWarning && co2Warning; // Both must be true
             
             // Update warning status
             currentWarningStatus = {
-                rainfall: rainfallWarning,
-                windSpeed: windSpeedWarning
+                dust: dustWarning,
+                co2: co2Warning,
+                active: bothWarning
             };
             
-            // Publish warning command to ESP32
-            let warningCommand = 'warning_off';
-            if (rainfallWarning && windSpeedWarning) {
-                warningCommand = 'warning_both';
-            } else if (rainfallWarning) {
-                warningCommand = 'warning_rain';
-            } else if (windSpeedWarning) {
-                warningCommand = 'warning_wind';
-            }
-            
+            // Publish warning command to ESP32 (only when both exceed)
+            const warningCommand = bothWarning ? 'warning_on' : 'warning_off';
             client.publish(WARNING_TOPIC, warningCommand);
             broadcastWarningStatus(currentWarningStatus);
             
             try {
-                const sql = 'INSERT INTO sensor_readings (temperature, humidity, light, rain, windSpeed) VALUES (?, ?, ?, ?, ?)';
-                await db.query(sql, [data.temperature, data.humidity, data.light, data.rainfall || null, data.windSpeed || null]);
+                const sql = 'INSERT INTO sensor_readings (temperature, humidity, light, dust, co2) VALUES (?, ?, ?, ?, ?)';
+                await db.query(sql, [data.temperature, data.humidity, data.light, data.dust || null, data.co2 || null]);
             } catch (error) {
                 console.error('Failed to save sensor data:', error.message);
             }

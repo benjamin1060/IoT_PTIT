@@ -28,7 +28,7 @@ ChartJS.register(
     Filler
 );
 
-const initialChartData = {
+const initialChart1Data = {
     labels: [],
     datasets: [
         {
@@ -58,28 +58,34 @@ const initialChartData = {
             yAxisID: 'y1',
             fill: true
         },
+    ],
+};
+
+const initialChart2Data = {
+    labels: [],
+    datasets: [
         {
-            label: 'Rainfall (mm)',
+            label: 'Dust',
             data: [],
-            borderColor: 'rgba(0, 255, 255, 1)',
-            backgroundColor: 'rgba(0, 255, 255, 0.2)',
+            borderColor: 'rgba(139, 69, 19, 1)',
+            backgroundColor: 'rgba(139, 69, 19, 0.2)',
             tension: 0.4,
             fill: true,
             yAxisID: 'y',
         },
         {
-            label: 'Wind Speed (m/s)',
+            label: 'CO2',
             data: [],
-            borderColor: 'rgba(153, 102, 255, 1)',
-            backgroundColor: 'rgba(153, 102, 255, 0.2)',
+            borderColor: 'rgba(0, 128, 0, 1)',
+            backgroundColor: 'rgba(0, 128, 0, 0.2)',
             tension: 0.4,
             fill: true,
-            yAxisID: 'y',
+            yAxisID: 'y1',
         },
     ],
 };
 
-const chartOptions = {
+const chart1Options = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: { legend: { position: 'top' } },
@@ -88,13 +94,54 @@ const chartOptions = {
             type: 'linear',
             display: true,
             position: 'left',
-            beginAtZero: true
+            beginAtZero: true,
+            title: {
+                display: true,
+                text: 'Temperature & Humidity'
+            }
         },
         y1: {
             type: 'linear',
             display: true,
             position: 'right',
             beginAtZero: true,
+                        title: {
+                display: true,
+                text: 'Light'
+            },
+            grid: {
+                drawOnChartArea: false,
+            },
+        },
+    },
+};
+
+const chart2Options = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: 'top' } },
+    scales: {
+        y: {
+            type: 'linear',
+            display: true,
+            position: 'left',
+            beginAtZero: true,
+            max: 1000,
+            title: {
+                display: true,
+                text: 'Dust'
+            }
+        },
+        y1: {
+            type: 'linear',
+            display: true,
+            position: 'right',
+            beginAtZero: true,
+            max: 100,
+            title: {
+                display: true,
+                text: 'CO2'
+            },
             grid: {
                 drawOnChartArea: false,
             },
@@ -103,21 +150,21 @@ const chartOptions = {
 };
 
 function Dashboard({ sensorData, ledStatus, sendCommand, isEsp32DataConnected, deviceLoading, warningStatus }) {
-    const [chartData, setChartData] = useState(initialChartData);
+    const [chart1Data, setChart1Data] = useState(initialChart1Data);
+    const [chart2Data, setChart2Data] = useState(initialChart2Data);
 
     useEffect(() => {
         if (!sensorData || typeof sensorData.temperature === 'undefined') return;
 
-        const { temperature, humidity, light, rainfall, windSpeed } = sensorData;
+        const { temperature, humidity, light, dust, co2 } = sensorData;
         const newLabel = new Date().toLocaleTimeString();
 
-        setChartData(prevData => {
+        // Update Chart 1 (Temperature, Humidity, Light)
+        setChart1Data(prevData => {
             const labels = [...prevData.labels, newLabel].slice(-10);
             const newTempData = [...prevData.datasets[0].data, temperature].slice(-10);
             const newHumidityData = [...prevData.datasets[1].data, humidity].slice(-10);
             const newLightData = [...prevData.datasets[2].data, light].slice(-10);
-            const newRainfallData = [...prevData.datasets[3].data, rainfall || 0].slice(-10);
-            const newWindSpeedData = [...prevData.datasets[4].data, windSpeed || 0].slice(-10);
             return {
                 ...prevData,
                 labels,
@@ -125,8 +172,21 @@ function Dashboard({ sensorData, ledStatus, sendCommand, isEsp32DataConnected, d
                     { ...prevData.datasets[0], data: newTempData },
                     { ...prevData.datasets[1], data: newHumidityData },
                     { ...prevData.datasets[2], data: newLightData },
-                    { ...prevData.datasets[3], data: newRainfallData },
-                    { ...prevData.datasets[4], data: newWindSpeedData },
+                ]
+            };
+        });
+
+        // Update Chart 2 (Dust, CO2)
+        setChart2Data(prevData => {
+            const labels = [...prevData.labels, newLabel].slice(-10);
+            const newDustData = [...prevData.datasets[0].data, dust || 0].slice(-10);
+            const newCo2Data = [...prevData.datasets[1].data, co2 || 0].slice(-10);
+            return {
+                ...prevData,
+                labels,
+                datasets: [
+                    { ...prevData.datasets[0], data: newDustData },
+                    { ...prevData.datasets[1], data: newCo2Data },
                 ]
             };
         });
@@ -143,14 +203,14 @@ function Dashboard({ sensorData, ledStatus, sendCommand, isEsp32DataConnected, d
                     title="Temperature"
                     value={sensorData?.temperature || 0}
                     unit="°C"
-                    status="Normal"
+                    status="Ambient"
                     statusType="normal"
                 />
                 <SummaryCard
                     title="Humidity"
                     value={sensorData?.humidity || 0}
                     unit="%"
-                    status="High"
+                    status="Low"
                     statusType="high"
                 />
                 <SummaryCard
@@ -161,28 +221,34 @@ function Dashboard({ sensorData, ledStatus, sendCommand, isEsp32DataConnected, d
                     statusType="bright"
                 />
                 <SummaryCard
-                    title="Rainfall"
-                    value={sensorData?.rainfall || 0}
-                    unit="mm"
-                    status={warningStatus?.rainfall ? "Warning!" : "Normal"}
-                    statusType={warningStatus?.rainfall ? "warning" : "normal"}
-                    isWarning={warningStatus?.rainfall}
+                    title="Dust"
+                    value={sensorData?.dust || 0}
+                    unit=""
+                    status={warningStatus?.active ? "Warning!" : "Normal"}
+                    statusType={warningStatus?.active ? "warning" : "normal"}
+                    isWarning={warningStatus?.active}
                 />
                 <SummaryCard
-                    title="Wind Speed"
-                    value={sensorData?.windSpeed || 0}
-                    unit="m/s"
-                    status={warningStatus?.windSpeed ? "Warning!" : "Normal"}
-                    statusType={warningStatus?.windSpeed ? "warning" : "normal"}
-                    isWarning={warningStatus?.windSpeed}
+                    title="CO2"
+                    value={sensorData?.co2 || 0}
+                    unit=""
+                    status={warningStatus?.active ? "Warning!" : "Normal"}
+                    statusType={warningStatus?.active ? "warning" : "normal"}
+                    isWarning={warningStatus?.active}
                 />
             </div>
 
             <div className={styles.chartsContainer}>
                 <div className={styles.chartCard}>
-                    <h3>Data visualization</h3>
+                    <h3>Environmental Data</h3>
                     <div className={styles.chartWrapper}>
-                        <Line options={chartOptions} data={chartData} />
+                        <Line options={chart1Options} data={chart1Data} />
+                    </div>
+                </div>
+                <div className={styles.chartCard}>
+                    <h3>Air Quality Data</h3>
+                    <div className={styles.chartWrapper}>
+                        <Line options={chart2Options} data={chart2Data} />
                     </div>
                 </div>
             </div>

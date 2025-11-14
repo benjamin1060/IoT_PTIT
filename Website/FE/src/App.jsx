@@ -13,8 +13,8 @@ const API_URL = 'http://localhost:3001/api';
 
 function App() {
   const [ledStatus, setLedStatus] = useState({ led1: 'off', led2: 'off', led3: 'off' });
-  const [sensorData, setSensorData] = useState({ temperature: 0, humidity: 0, light: 0, rainfall: 0, windSpeed: 0 });
-  const [warningStatus, setWarningStatus] = useState({ rainfall: false, windSpeed: false });
+  const [sensorData, setSensorData] = useState({ temperature: 0, humidity: 0, light: 0, dust: 0, co2: 0 });
+  const [warningStatus, setWarningStatus] = useState({ dust: false, co2: false, active: false });
   const [isEsp32DataConnected, setIsEsp32DataConnected] = useState(false);
   const [deviceLoading, setDeviceLoading] = useState({ led1: false, led2: false, led3: false });
 

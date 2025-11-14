@@ -29,7 +29,7 @@ export default (db, currentLedStatus) => {
             const sortKey = req.query.sortKey || 'created_at';
             const sortDirection = req.query.sortDirection === 'ascending' ? 'ASC' : 'DESC';
 
-            const allowedSortKeys = ['all', 'id', 'temperature', 'humidity', 'light', 'rainfall', 'windSpeed', 'created_at'];
+            const allowedSortKeys = ['all', 'id', 'temperature', 'humidity', 'light', 'dust', 'co2', 'created_at'];
             if (!allowedSortKeys.includes(sortKey)) {
                 return res.status(400).json({ error: 'Invalid sort key' });
             }
@@ -47,8 +47,8 @@ export default (db, currentLedStatus) => {
                             CAST(temperature AS CHAR) LIKE ? OR
                             CAST(humidity AS CHAR) LIKE ? OR
                             CAST(light AS CHAR) LIKE ? OR
-                            CAST(rain AS CHAR) LIKE ? OR
-                            CAST(windSpeed AS CHAR) LIKE ? OR
+                            CAST(dust AS CHAR) LIKE ? OR
+                            CAST(co2 AS CHAR) LIKE ? OR
                             DATE_FORMAT(created_at, '%d/%m/%Y, %H:%i:%s') LIKE ?
                         )`);
                         values.push(searchTermLike, searchTermLike, searchTermLike, searchTermLike, searchTermLike, searchTermLike, searchTermLike);
@@ -73,15 +73,15 @@ export default (db, currentLedStatus) => {
                         filterConditions.push('light = ?');
                         values.push(parseInt(search) || 0);
                         break;
-                    case 'rainfall':
-                        // Exact match for rainfall
-                        filterConditions.push('rain = ?');
-                        values.push(parseFloat(search) || 0);
+                    case 'dust':
+                        // Exact match for dust
+                        filterConditions.push('dust = ?');
+                        values.push(parseInt(search) || 0);
                         break;
-                    case 'windSpeed':
-                        // Exact match for windSpeed
-                        filterConditions.push('windSpeed = ?');
-                        values.push(parseFloat(search) || 0);
+                    case 'co2':
+                        // Exact match for co2
+                        filterConditions.push('co2 = ?');
+                        values.push(parseInt(search) || 0);
                         break;
                     case 'created_at':
                         // Partial match for date/time (still use LIKE)

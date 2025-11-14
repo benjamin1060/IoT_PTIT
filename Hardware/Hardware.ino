@@ -26,8 +26,7 @@ const char* MQTT_ONLINE_PAYLOAD = "online";
 #define LED1_PIN 4
 #define LED2_PIN 18
 #define LED3_PIN 23
-#define WARNING_LED_RAIN 13
-#define WARNING_LED_WIND 14
+#define WARNING_LED 14
 
 BH1750 lightMeter;
 DHT dht(DHTPIN, DHTTYPE);
@@ -41,8 +40,7 @@ unsigned long previousMqttReconnectMillis = 0;
 const long mqttReconnectInterval = 5000;
 
 // Warning LED blink state
-bool rainWarningActive = false;
-bool windWarningActive = false;
+bool warningActive = false;
 unsigned long previousBlinkMillis = 0;
 const long blinkInterval = 500;
 bool blinkState = false;
@@ -87,23 +85,13 @@ void handleCommand(String cmd) {
 void handleWarningCommand(String cmd) {
   Serial.println("DEBUG: Nhan lenh canh bao: " + cmd);
   
-  if (cmd.equals("warning_rain")) {
-    rainWarningActive = true;
-    windWarningActive = false;
-  } else if (cmd.equals("warning_wind")) {
-    rainWarningActive = false;
-    windWarningActive = true;
-  } else if (cmd.equals("warning_both")) {
-    rainWarningActive = true;
-    windWarningActive = true;
+  if (cmd.equals("warning_on")) {
+    warningActive = true;
   } else if (cmd.equals("warning_off")) {
-    rainWarningActive = false;
-    windWarningActive = false;
-    digitalWrite(WARNING_LED_RAIN, LOW);
-    digitalWrite(WARNING_LED_WIND, LOW);
+    warningActive = false;
+    digitalWrite(WARNING_LED, LOW);
   }
-  
-  Serial.println("=> Trang thai canh bao: Rain=" + String(rainWarningActive) + " Wind=" + String(windWarningActive));
+  Serial.println("=> Trang thai canh bao: " + String(warningActive ? "ON" : "OFF"));
 }
 
 void callback(char* topic, byte* payload, unsigned int length) {
@@ -186,13 +174,13 @@ void readAndPublishSensors() {
   }
 
   // Generate random sensor values
-  float rainfall = random(0, 101);  // 0-100mm
-  float windSpeed = random(0, 51);  // 0-50 m/s
+  int dust = random(0, 1001);  // 0-1000 (Độ bụi)
+  int co2 = random(0, 101);    // 0-100 (CO2)
 
   char jsonData[256];
   snprintf(jsonData, sizeof(jsonData), 
-    "{\"temperature\":%.2f,\"humidity\":%.2f,\"light\":%.2f,\"rainfall\":%.2f,\"windSpeed\":%.2f}", 
-    t, h, lightValue, rainfall, windSpeed);
+    "{\"temperature\":%.2f,\"humidity\":%.2f,\"light\":%.2f,\"dust\":%d,\"co2\":%d}", 
+    t, h, lightValue, dust, co2);
   Serial.println("Chuan bi gui du lieu: " + String(jsonData));
   client.publish(MQTT_PUB_TOPIC, jsonData);
   Serial.println("=> Da gui du lieu cam bien.");
@@ -205,15 +193,13 @@ void setup() {
   pinMode(LED1_PIN, OUTPUT);
   pinMode(LED2_PIN, OUTPUT);
   pinMode(LED3_PIN, OUTPUT);
-  pinMode(WARNING_LED_RAIN, OUTPUT);
-  pinMode(WARNING_LED_WIND, OUTPUT);
+  pinMode(WARNING_LED, OUTPUT);
 //  pinMode(ANALOG_PIN, INPUT);
 
   digitalWrite(LED1_PIN, LOW);
   digitalWrite(LED2_PIN, LOW);
   digitalWrite(LED3_PIN, LOW);
-  digitalWrite(WARNING_LED_RAIN, LOW);
-  digitalWrite(WARNING_LED_WIND, LOW);
+  digitalWrite(WARNING_LED, LOW);
 
   dht.begin();  
   // KHỞI TẠO I2C VÀ BH1750
@@ -254,16 +240,10 @@ void loop() {
     previousBlinkMillis = currentMillis;
     blinkState = !blinkState;
     
-    if (rainWarningActive) {
-      digitalWrite(WARNING_LED_RAIN, blinkState ? HIGH : LOW);
+    if (warningActive) {
+      digitalWrite(WARNING_LED, blinkState ? HIGH : LOW);
     } else {
-      digitalWrite(WARNING_LED_RAIN, LOW);
-    }
-    
-    if (windWarningActive) {
-      digitalWrite(WARNING_LED_WIND, blinkState ? HIGH : LOW);
-    } else {
-      digitalWrite(WARNING_LED_WIND, LOW);
+      digitalWrite(WARNING_LED, LOW);
     }
   }
 }

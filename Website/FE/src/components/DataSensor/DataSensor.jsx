@@ -24,14 +24,14 @@ function useDebounce(value, delay) {
 const API_URL = 'http://localhost:3001/api';
 
 const searchPlaceholders = {
-    all: 'Search by ID, Temp, Humidity, Light, Rain, Wind, or Time',
+    all: 'Search by ID, Temp, Humidity, Light, Dust, CO2, or Time',
     id: 'Search by ID',
     created_at: 'Search by date/time (dd/mm/yyyy, hh:ii:ss)',
     temperature: 'Search by Temperature',
     humidity: 'Search by Humidity',
     light: 'Search by Light',
-    rainfall: 'Search by Rainfall',
-    windSpeed: 'Search by Wind Speed'
+    dust: 'Search by Dust',
+    co2: 'Search by CO2'
 };
 
 function DataSensor({ isEsp32DataConnected }) {
@@ -146,8 +146,8 @@ function DataSensor({ isEsp32DataConnected }) {
                     <option value="temperature">Search in: Temperature</option>
                     <option value="humidity">Search in: Humidity</option>
                     <option value="light">Search in: Light</option>
-                    <option value="rainfall">Search in: Rainfall</option>
-                    <option value="windSpeed">Search in: Wind Speed</option>
+                    <option value="dust">Search in: Dust</option>
+                    <option value="co2">Search in: CO2</option>
                     <option value="created_at">Search in: Time</option>
                 </select>
                 <select value={itemsPerPage} onChange={e => setItemsPerPage(parseInt(e.target.value, 10))}>
@@ -163,8 +163,8 @@ function DataSensor({ isEsp32DataConnected }) {
                     <option value="temperature">Sort by: Temperature</option>
                     <option value="humidity">Sort by: Humidity</option>
                     <option value="light">Sort by: Light</option>
-                    <option value="rainfall">Sort by: Rainfall</option>
-                    <option value="windSpeed">Sort by: Wind Speed</option>
+                    <option value="dust">Sort by: Dust</option>
+                    <option value="co2">Sort by: CO2</option>
                 </select>
                 <select value={sortConfig.direction} onChange={e => setSortConfig({ ...sortConfig, direction: e.target.value })}>
                     <option value="ascending">Ascending</option>
@@ -180,8 +180,8 @@ function DataSensor({ isEsp32DataConnected }) {
                             <th>Temperature (°C)</th>
                             <th>Humidity (%)</th>
                             <th>Light (lux)</th>
-                            <th>Rainfall (mm)</th>
-                            <th>Wind Speed (m/s)</th>
+                            <th>Dust</th>
+                            <th>CO2</th>
                             <th>Time</th>
                         </tr>
                     </thead>
@@ -194,8 +194,8 @@ function DataSensor({ isEsp32DataConnected }) {
                                     <td>{record.temperature}</td>
                                     <td>{record.humidity}</td>
                                     <td>{record.light}</td>
-                                    <td>{record.rain !== null ? record.rain : 'N/A'}</td>
-                                    <td>{record.windSpeed !== null ? record.windSpeed : 'N/A'}</td>
+                                    <td>{record.dust !== null ? record.dust : 'N/A'}</td>
+                                    <td>{record.co2 !== null ? record.co2 : 'N/A'}</td>
                                     <td
                                         className={styles.timeCell}
                                         onClick={() => handleCopyClick(formattedDate)}
