@@ -24,11 +24,14 @@ function useDebounce(value, delay) {
 const API_URL = 'http://localhost:3001/api';
 
 const searchPlaceholders = {
-    all: 'Search by ID, Temp, Humidity, Light, or Time',
+    all: 'Search by ID, Temp, Humidity, Light, Rain, Wind, or Time',
+    id: 'Search by ID',
     created_at: 'Search by date/time (dd/mm/yyyy, hh:ii:ss)',
     temperature: 'Search by Temperature',
     humidity: 'Search by Humidity',
-    light: 'Search by Light'
+    light: 'Search by Light',
+    rainfall: 'Search by Rainfall',
+    windSpeed: 'Search by Wind Speed'
 };
 
 function DataSensor({ isEsp32DataConnected }) {
@@ -41,6 +44,7 @@ function DataSensor({ isEsp32DataConnected }) {
     const [itemsRange, setItemsRange] = useState({ start: 0, end: 0 });
 
     const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
+    const [searchField, setSearchField] = useState(searchParams.get('searchField') || 'all');
     const debouncedSearchTerm = useDebounce(searchTerm, 500);
     const [itemsPerPage, setItemsPerPage] = useState(parseInt(searchParams.get('limit') || '15', 10));
     const [sortConfig, setSortConfig] = useState({
@@ -52,6 +56,7 @@ function DataSensor({ isEsp32DataConnected }) {
         try {
             const page = parseInt(searchParams.get('page') || '1', 10);
             const search = searchParams.get('search') || '';
+            const searchField = searchParams.get('searchField') || 'all';
             const sortKey = searchParams.get('sortKey') || 'created_at';
             const sortDirection = searchParams.get('sortDirection') || 'descending';
             const limit = parseInt(searchParams.get('limit') || '15', 10);
@@ -61,6 +66,7 @@ function DataSensor({ isEsp32DataConnected }) {
                     page: page,
                     limit: limit,
                     search: search,
+                    searchField: searchField,
                     sortKey: sortKey,
                     sortDirection: sortDirection,
                 }
@@ -90,6 +96,7 @@ function DataSensor({ isEsp32DataConnected }) {
         const newSearchParams = new URLSearchParams(searchParams);
 
         newSearchParams.set('search', searchTerm.trim());
+        newSearchParams.set('searchField', searchField);
         newSearchParams.set('limit', itemsPerPage.toString());
         newSearchParams.set('sortKey', sortConfig.key);
         newSearchParams.set('sortDirection', sortConfig.direction);
@@ -99,7 +106,7 @@ function DataSensor({ isEsp32DataConnected }) {
         }
 
         setSearchParams(newSearchParams, { replace: true });
-    }, [debouncedSearchTerm, itemsPerPage, sortConfig]);
+    }, [debouncedSearchTerm, searchField, itemsPerPage, sortConfig]);
 
     const handlePageChange = (newPage) => {
         const newSearchParams = new URLSearchParams(searchParams);
@@ -128,11 +135,21 @@ function DataSensor({ isEsp32DataConnected }) {
                     <BsSearch className={styles.searchIcon} />
                     <input
                         type="text"
-                        placeholder={searchPlaceholders[sortConfig.key] || 'Search...'}
+                        placeholder={searchPlaceholders[searchField] || 'Search...'}
                         value={searchTerm}
                         onChange={e => setSearchTerm(e.target.value)}
                     />
                 </div>
+                <select value={searchField} onChange={e => setSearchField(e.target.value)}>
+                    <option value="all">Search in: All</option>
+                    <option value="id">Search in: ID</option>
+                    <option value="temperature">Search in: Temperature</option>
+                    <option value="humidity">Search in: Humidity</option>
+                    <option value="light">Search in: Light</option>
+                    <option value="rainfall">Search in: Rainfall</option>
+                    <option value="windSpeed">Search in: Wind Speed</option>
+                    <option value="created_at">Search in: Time</option>
+                </select>
                 <select value={itemsPerPage} onChange={e => setItemsPerPage(parseInt(e.target.value, 10))}>
                     <option value="10">10 rows</option>
                     <option value="15">15 rows</option>
@@ -141,11 +158,13 @@ function DataSensor({ isEsp32DataConnected }) {
                     <option value="100">100 rows</option>
                 </select>
                 <select value={sortConfig.key} onChange={e => setSortConfig({ ...sortConfig, key: e.target.value })}>
-                    <option value="all">All</option>
-                    <option value="created_at">Sort by Time</option>
-                    <option value="temperature">Sort by Temperature</option>
-                    <option value="humidity">Sort by Humidity</option>
-                    <option value="light">Sort by Light</option>
+                    <option value="created_at">Sort by: Time</option>
+                    <option value="id">Sort by: ID</option>
+                    <option value="temperature">Sort by: Temperature</option>
+                    <option value="humidity">Sort by: Humidity</option>
+                    <option value="light">Sort by: Light</option>
+                    <option value="rainfall">Sort by: Rainfall</option>
+                    <option value="windSpeed">Sort by: Wind Speed</option>
                 </select>
                 <select value={sortConfig.direction} onChange={e => setSortConfig({ ...sortConfig, direction: e.target.value })}>
                     <option value="ascending">Ascending</option>
@@ -161,6 +180,8 @@ function DataSensor({ isEsp32DataConnected }) {
                             <th>Temperature (°C)</th>
                             <th>Humidity (%)</th>
                             <th>Light (lux)</th>
+                            <th>Rainfall (mm)</th>
+                            <th>Wind Speed (m/s)</th>
                             <th>Time</th>
                         </tr>
                     </thead>
@@ -173,6 +194,8 @@ function DataSensor({ isEsp32DataConnected }) {
                                     <td>{record.temperature}</td>
                                     <td>{record.humidity}</td>
                                     <td>{record.light}</td>
+                                    <td>{record.rain !== null ? record.rain : 'N/A'}</td>
+                                    <td>{record.windSpeed !== null ? record.windSpeed : 'N/A'}</td>
                                     <td
                                         className={styles.timeCell}
                                         onClick={() => handleCopyClick(formattedDate)}
@@ -184,7 +207,7 @@ function DataSensor({ isEsp32DataConnected }) {
                             );
                         }) : (
                             <tr>
-                                <td colSpan="5" style={{ textAlign: 'center', padding: '20px', color: 'var(--secondary-text-color)' }}>
+                                <td colSpan="7" style={{ textAlign: 'center', padding: '20px', color: 'var(--secondary-text-color)' }}>
                                     {isEsp32DataConnected ? 'No data found' : 'No data found (device may be disconnected)'}
                                 </td>
                             </tr>

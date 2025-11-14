@@ -58,6 +58,24 @@ const initialChartData = {
             yAxisID: 'y1',
             fill: true
         },
+        {
+            label: 'Rainfall (mm)',
+            data: [],
+            borderColor: 'rgba(0, 255, 255, 1)',
+            backgroundColor: 'rgba(0, 255, 255, 0.2)',
+            tension: 0.4,
+            fill: true,
+            yAxisID: 'y',
+        },
+        {
+            label: 'Wind Speed (m/s)',
+            data: [],
+            borderColor: 'rgba(153, 102, 255, 1)',
+            backgroundColor: 'rgba(153, 102, 255, 0.2)',
+            tension: 0.4,
+            fill: true,
+            yAxisID: 'y',
+        },
     ],
 };
 
@@ -84,13 +102,13 @@ const chartOptions = {
     },
 };
 
-function Dashboard({ sensorData, ledStatus, sendCommand, isEsp32DataConnected, deviceLoading }) {
+function Dashboard({ sensorData, ledStatus, sendCommand, isEsp32DataConnected, deviceLoading, warningStatus }) {
     const [chartData, setChartData] = useState(initialChartData);
 
     useEffect(() => {
         if (!sensorData || typeof sensorData.temperature === 'undefined') return;
 
-        const { temperature, humidity, light } = sensorData;
+        const { temperature, humidity, light, rainfall, windSpeed } = sensorData;
         const newLabel = new Date().toLocaleTimeString();
 
         setChartData(prevData => {
@@ -98,6 +116,8 @@ function Dashboard({ sensorData, ledStatus, sendCommand, isEsp32DataConnected, d
             const newTempData = [...prevData.datasets[0].data, temperature].slice(-10);
             const newHumidityData = [...prevData.datasets[1].data, humidity].slice(-10);
             const newLightData = [...prevData.datasets[2].data, light].slice(-10);
+            const newRainfallData = [...prevData.datasets[3].data, rainfall || 0].slice(-10);
+            const newWindSpeedData = [...prevData.datasets[4].data, windSpeed || 0].slice(-10);
             return {
                 ...prevData,
                 labels,
@@ -105,6 +125,8 @@ function Dashboard({ sensorData, ledStatus, sendCommand, isEsp32DataConnected, d
                     { ...prevData.datasets[0], data: newTempData },
                     { ...prevData.datasets[1], data: newHumidityData },
                     { ...prevData.datasets[2], data: newLightData },
+                    { ...prevData.datasets[3], data: newRainfallData },
+                    { ...prevData.datasets[4], data: newWindSpeedData },
                 ]
             };
         });
@@ -137,6 +159,22 @@ function Dashboard({ sensorData, ledStatus, sendCommand, isEsp32DataConnected, d
                     unit="lux"
                     status="Bright"
                     statusType="bright"
+                />
+                <SummaryCard
+                    title="Rainfall"
+                    value={sensorData?.rainfall || 0}
+                    unit="mm"
+                    status={warningStatus?.rainfall ? "Warning!" : "Normal"}
+                    statusType={warningStatus?.rainfall ? "warning" : "normal"}
+                    isWarning={warningStatus?.rainfall}
+                />
+                <SummaryCard
+                    title="Wind Speed"
+                    value={sensorData?.windSpeed || 0}
+                    unit="m/s"
+                    status={warningStatus?.windSpeed ? "Warning!" : "Normal"}
+                    statusType={warningStatus?.windSpeed ? "warning" : "normal"}
+                    isWarning={warningStatus?.windSpeed}
                 />
             </div>
 

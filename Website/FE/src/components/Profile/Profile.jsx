@@ -51,7 +51,7 @@ function Profile() {
                         <BsBook className={styles.icon} />
                         <div className={styles.infoText}>
                             <span className={styles.label}> Report Docs</span>
-                            <a className={styles.valueLink} href="https://github.com/Blanc251/IOT/blob/main/VuDucVui_B22DCCN921_IOT.pdf" target="_blank" rel="noopener noreferrer">
+                            <a className={styles.valueLink} href="https://drive.google.com/file/d/1buNz39U6LN9fSsyy5aJvO8o3cJVE8WKj/view?usp=sharing" target="_blank" rel="noopener noreferrer">
                                 PDF document
                             </a>
                         </div>

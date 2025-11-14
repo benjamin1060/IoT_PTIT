@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS sensor_readings (
     temperature FLOAT NOT NULL,
     humidity FLOAT NOT NULL,
     light INT NOT NULL,
+    rainfall FLOAT,
+    windSpeed FLOAT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_created_at (created_at)
 );

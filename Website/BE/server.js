@@ -31,6 +31,7 @@ let isMqttConnected = false;
 let isEsp32DataConnected = false;
 let currentLedStatus = { led1: 'off', led2: 'off', led3: 'off' };
 let currentSensorData = {};
+let currentWarningStatus = { rainfall: false, windSpeed: false };
 
 function broadcastToAll(message) {
     wss.clients.forEach((client) => {
@@ -56,11 +57,16 @@ function broadcastLedStatus(status) {
     broadcastToAll({ type: 'LED_STATUS', data: status });
 }
 
+function broadcastWarningStatus(status) {
+    broadcastToAll({ type: 'WARNING_STATUS', data: status });
+}
+
 wss.on('connection', (ws) => {
     ws.send(JSON.stringify({ type: 'MQTT_STATUS', isConnected: isMqttConnected }));
     ws.send(JSON.stringify({ type: 'DATA_STATUS', isConnected: isEsp32DataConnected }));
     ws.send(JSON.stringify({ type: 'LED_STATUS', data: currentLedStatus }));
     ws.send(JSON.stringify({ type: 'SENSOR_DATA', data: currentSensorData }));
+    ws.send(JSON.stringify({ type: 'WARNING_STATUS', data: currentWarningStatus }));
 });
 
 app.use(cors());
@@ -73,11 +79,12 @@ const dbConfig = {
     database: 'iot_dashboard',
 };
 
-const mqttBrokerUrl = 'mqtt://192.168.1.174:1883';
+const mqttBrokerUrl = 'mqtt://192.168.169.148:1883';
 const SENSOR_TOPIC = 'iot/sensor/data';
 const COMMAND_TOPIC = 'iot/led/control';
 const STATUS_TOPIC = 'iot/led/status';
 const ESP32_STATUS_TOPIC = 'iot/esp32/status';
+const WARNING_TOPIC = 'iot/warning/control';
 
 let client; // Declare but don't connect yet
 
@@ -172,9 +179,33 @@ async function startServer() {
             const data = JSON.parse(message.toString());
             currentSensorData = data;
             broadcastSensorData(data);
+            
+            // Check warning thresholds
+            const rainfallWarning = (data.rainfall || 0) > 50;
+            const windSpeedWarning = (data.windSpeed || 0) > 25;
+            
+            // Update warning status
+            currentWarningStatus = {
+                rainfall: rainfallWarning,
+                windSpeed: windSpeedWarning
+            };
+            
+            // Publish warning command to ESP32
+            let warningCommand = 'warning_off';
+            if (rainfallWarning && windSpeedWarning) {
+                warningCommand = 'warning_both';
+            } else if (rainfallWarning) {
+                warningCommand = 'warning_rain';
+            } else if (windSpeedWarning) {
+                warningCommand = 'warning_wind';
+            }
+            
+            client.publish(WARNING_TOPIC, warningCommand);
+            broadcastWarningStatus(currentWarningStatus);
+            
             try {
-                const sql = 'INSERT INTO sensor_readings (temperature, humidity, light) VALUES (?, ?, ?)';
-                await db.query(sql, [data.temperature, data.humidity, data.light]);
+                const sql = 'INSERT INTO sensor_readings (temperature, humidity, light, rain, windSpeed) VALUES (?, ?, ?, ?, ?)';
+                await db.query(sql, [data.temperature, data.humidity, data.light, data.rainfall || null, data.windSpeed || null]);
             } catch (error) {
                 console.error('Failed to save sensor data:', error.message);
             }

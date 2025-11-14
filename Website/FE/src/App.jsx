@@ -13,7 +13,8 @@ const API_URL = 'http://localhost:3001/api';
 
 function App() {
   const [ledStatus, setLedStatus] = useState({ led1: 'off', led2: 'off', led3: 'off' });
-  const [sensorData, setSensorData] = useState({ temperature: 0, humidity: 0, light: 0 });
+  const [sensorData, setSensorData] = useState({ temperature: 0, humidity: 0, light: 0, rainfall: 0, windSpeed: 0 });
+  const [warningStatus, setWarningStatus] = useState({ rainfall: false, windSpeed: false });
   const [isEsp32DataConnected, setIsEsp32DataConnected] = useState(false);
   const [deviceLoading, setDeviceLoading] = useState({ led1: false, led2: false, led3: false });
 
@@ -53,6 +54,9 @@ function App() {
           }
           setLedStatus(message.data);
           setDeviceLoading({ led1: false, led2: false, led3: false });
+          break;
+        case 'WARNING_STATUS':
+          setWarningStatus(message.data);
           break;
         default:
           break;
@@ -117,7 +121,7 @@ function App() {
       <Sidebar />
       <main className="main-content">
         <Routes>
-          <Route path="/" element={<Dashboard sensorData={sensorData} ledStatus={ledStatus} sendCommand={sendCommand} isEsp32DataConnected={isEsp32DataConnected} deviceLoading={deviceLoading} />} />
+          <Route path="/" element={<Dashboard sensorData={sensorData} ledStatus={ledStatus} sendCommand={sendCommand} isEsp32DataConnected={isEsp32DataConnected} deviceLoading={deviceLoading} warningStatus={warningStatus} />} />
           <Route path="/data-sensor" element={<DataSensor isEsp32DataConnected={isEsp32DataConnected} />} />
           <Route path="/action-history" element={<ActionHistory isEsp32DataConnected={isEsp32DataConnected} />} />
           <Route path="/profile" element={<Profile />} />
